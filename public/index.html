@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sable</title>
+<link id="fav" rel="icon" href="data:,">
+<script>
+// Apply saved theme, accent, text size and tab title before the page paints, so nothing flashes.
+(function(){try{var g=function(k){var v=localStorage.getItem('sable.'+k);return v==null?null:JSON.parse(v)};var r=document.documentElement;
+var th=g('theme');if(th)r.setAttribute('data-theme',th==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'midnight'):th);
+var F={sm:.9,md:1,lg:1.12,xl:1.25},f=g('fsize');if(F[f])r.style.fontSize=(16*F[f])+'px';
+var A={teal:'#2dd4bf',blue:'#5b9bff',green:'#4ade80',purple:'#b07cff',pink:'#f472b6',orange:'#fb923c'},a=g('accent');if(A[a])r.style.setProperty('--accent',A[a]);
+var t=g('cloakTitle');if(t)document.title=t;}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/baremux/index.js" defer></script>
+<script src="/uv/uv.bundle.js" defer></script>
+<script src="/uv/uv.config.js" defer></script>
+<script src="/js/app.js" defer></script>
+</head>
+<body>
+
+<header id="top">
+  <div class="brand" data-act="home" title="Home"><span class="logo"><b>S</b></span><span id="brandname">Sable</span></div>
+  <div class="omniwrap">
+    <form id="omnibox" autocomplete="off">
+      <span id="omnilock" data-icon="search"></span>
+      <input id="omni" spellcheck="false" autocomplete="off" placeholder="Search the web, or type a link">
+      <kbd>/</kbd>
+      <button class="ib sm" type="button" data-act="bookmark" id="bstar" title="Bookmark this page" data-icon="star" hidden></button>
+      <button class="go" type="submit">Go</button>
+    </form>
+    <div id="sugg"></div>
+  </div>
+  <div class="tright">
+    <div id="status" title="Connection"><span class="dot"></span><span id="statustext">Starting</span></div>
+    <button class="ib" data-act="popout" title="Open this page in an about:blank tab" data-icon="open"></button>
+    <button class="ib" data-act="settings" title="Settings" data-icon="settings"></button>
+  </div>
+  <div id="bar"></div>
+</header>
+
+<div id="strip">
+  <div class="navbtns">
+    <button class="ib sm" data-act="menu" title="Show or hide the sidebar" data-icon="menu"></button>
+    <button class="ib sm" data-act="back" title="Back (Alt+←)" data-icon="back"></button>
+    <button class="ib sm" data-act="fwd" title="Forward (Alt+→)" data-icon="fwd"></button>
+    <button class="ib sm" data-act="reload" id="breload" title="Reload" data-icon="reload"></button>
+  </div>
+  <div id="tabs"></div>
+  <button class="newtab" data-act="newtab" title="New tab (Alt+T)" data-icon="plus"></button>
+</div>
+
+<div id="main">
+  <nav id="side">
+    <div class="side-t">Browse</div>
+    <div class="nav" data-act="nav" data-v="home"><span data-icon="home"></span><span>Home</span></div>
+    <div class="side-t">Shortcuts</div>
+    <div id="shortcuts"></div>
+    <div class="side-t">Library</div>
+    <div class="nav" data-act="nav" data-v="bookmarks"><span data-icon="saved"></span><span>Bookmarks</span><span class="cnt" id="c-bookmarks"></span></div>
+    <div class="nav" data-act="nav" data-v="history"><span data-icon="history"></span><span>History</span><span class="cnt" id="c-history"></span></div>
+    <div class="sfoot" id="sfoot"></div>
+  </nav>
+  <main id="content"><div id="pages"></div><div id="frames"></div></main>
+</div>
+
+<div id="scrim" data-act="settings-close"></div>
+<aside id="settings">
+  <div class="shead">Settings<button class="ib sm" data-act="settings-close" title="Close" data-icon="close"></button></div>
+  <div class="sbody">
+    <h4>Appearance</h4>
+    <div class="srow stack"><div>Theme</div><div class="themes" id="themes"></div></div>
+    <div class="srow"><div>Accent colour</div><div class="sws" id="swatches"></div></div>
+    <div class="srow"><div>Text size</div><div class="seg"><button data-seg="fsize" data-val="sm">S</button><button data-seg="fsize" data-val="md">M</button><button data-seg="fsize" data-val="lg">L</button><button data-seg="fsize" data-val="xl">XL</button></div></div>
+    <div class="srow"><div>Show sidebar</div><label class="sw"><input type="checkbox" data-set="sidebar"><span></span></label></div>
+
+    <h4>Browsing</h4>
+    <div class="srow stack"><div>Search engine<small>Used when what you type isn’t a link.</small></div><div class="seg wide"><button data-seg="engine" data-val="google">Google</button><button data-seg="engine" data-val="bing">Bing</button><button data-seg="engine" data-val="ddg">DuckDuckGo</button><button data-seg="engine" data-val="brave">Brave</button></div></div>
+    <div class="srow"><div>Connection<small>Epoxy is fastest. Switch to libcurl if a site won’t load.</small></div><div class="seg"><button data-seg="transport" data-val="epoxy">Epoxy</button><button data-seg="transport" data-val="libcurl">libcurl</button></div></div>
+    <div class="srow"><div>Reopen tabs<small>Bring back your open tabs next time you visit.</small></div><label class="sw"><input type="checkbox" data-set="restore"><span></span></label></div>
+
+    <h4>Masking</h4>
+    <div class="srow stack"><div>Tab title<small>What the browser tab says. Leave blank for “Sable”.</small></div><input class="txt" data-txt="cloakTitle" placeholder="Sable" spellcheck="false"></div>
+    <div class="srow"><div>Open in a blank tab now<small>Reopens the browser inside an about:blank tab so the real address doesn’t show or go into history.</small></div><button class="btn" data-act="blank" style="height:32px">Open</button></div>
+    <div class="srow"><div>Always open in a blank tab<small>Every visit reopens itself in about:blank, and this tab goes to your safe site. Your browser may ask you to allow pop-ups once.</small></div><label class="sw"><input type="checkbox" data-set="autoBlank"><span></span></label></div>
+    <div class="srow"><div>Panic key<small>Press it any time to jump to your safe site. Click the box, then press a key (Backspace turns it off).</small></div><button class="keycap" data-act="pk-set" id="pkcap">Off</button></div>
+    <div class="srow stack"><div>Safe site<small>Where the panic key and blank-tab option send you.</small></div><input class="txt" data-txt="safeUrl" placeholder="classroom.google.com" spellcheck="false"></div>
+
+    <h4>Privacy</h4>
+    <div class="srow"><div>Save history</div><label class="sw"><input type="checkbox" data-set="history"><span></span></label></div>
+    <div class="dangers">
+      <button class="btn" data-act="wipe" data-what="history">Clear history</button>
+      <button class="btn" data-act="wipe" data-what="bookmarks">Clear bookmarks</button>
+      <button class="btn" data-act="wipe" data-what="all">Reset everything</button>
+    </div>
+    <p class="about">Sable Browser · built on your own Ultraviolet build</p>
+  </div>
+</aside>
+
+<div id="toasts"></div>
+</body>
+</html>

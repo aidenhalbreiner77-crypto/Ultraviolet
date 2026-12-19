@@ -1,7 +1,7 @@
 {
-	"name": "@titaniumnetwork-dev/ultraviolet",
+	"name": "sable-browser",
 	"version": "3.2.10",
-	"description": "Highly sophisticated proxy used for evading internet censorship or accessing websites in a controlled sandbox using the power of service-workers and more!",
+	"description": "Sable Browser: a web browser built on my own Ultraviolet build",
 	"main": "lib/index.cjs",
 	"license": "MIT",
 	"repository": {
@@ -21,7 +21,9 @@
 		"prepack": "npm run build",
 		"format": "prettier --config .prettierrc.js --write .",
 		"lint": "eslint ./src/",
-		"lint:fix": "eslint ./src/ --fix"
+		"lint:fix": "eslint ./src/ --fix",
+		"start": "node server/index.js",
+		"serve": "node build.js && node server/index.js"
 	},
 	"devDependencies": {
 		"@eslint/eslintrc": "^3.3.0",
@@ -33,12 +35,27 @@
 		"rimraf": "^6.0.1"
 	},
 	"dependencies": {
+		"@fastify/compress": "^9.4.2",
+		"@fastify/static": "^11.0.0",
 		"@mercuryworkshop/bare-mux": "^2.1.7",
+		"@mercuryworkshop/epoxy-transport": "^2.1.29",
+		"@mercuryworkshop/libcurl-transport": "^1.5.2",
+		"@mercuryworkshop/wisp-js": "^0.5.4",
 		"astring": "^1.9.0",
 		"events": "^3.3.0",
+		"fastify": "^5.12.10",
 		"idb": "^8.0.2",
 		"meriyah": "^6.0.5",
 		"parse5": "^7.2.1",
 		"set-cookie-parser": "^2.7.1"
+	},
+	"pnpm": {
+		"onlyBuiltDependencies": [
+			"esbuild",
+			"bufferutil"
+		]
+	},
+	"engines": {
+		"node": ">=20"
 	}
 }

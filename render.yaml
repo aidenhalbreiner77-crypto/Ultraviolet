@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: sable-browser
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install && pnpm build
+    startCommand: pnpm start
